@@ -1,0 +1,14 @@
+body { background: #0b1016; color: #eff6fb; font-family: system-ui, sans-serif; }
+.card { background: #141d27; border: 1px solid #263544; }
+button { background: #233344; cursor: pointer; font-weight: 550; }
+button:focus-visible { outline: 3px solid #84d5ff; }
+.primary-action { color: #081d18; background: #67e8be; }
+.slide-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px auto; width: 95%; max-width: 440px; }
+.slide-pair button { width: 100%; min-height: 108px; margin: 0; padding: 8px; }
+#performance { width: 100%; background: #0b1016; border-radius: 8px; }
+#statusCpu { color: #67e8be; }
+#statusRam { color: #89baff; }
+.legend { font-size: .8rem; color: #b8c5d4; }
+#pinchPad { margin-top: 16px; padding: 44px 16px; border: 1px dashed #75b3cd; border-radius: 12px; color: #b8c5d4; }
+#pinchPad.enabled { touch-action: none; background: #163530; user-select: none; }
+#devices article { padding: 12px 0; border-top: 1px solid #344456; }

@@ -1,0 +1,3911 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<meta charset="utf-8">
+
+<title>ROCK</title>
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+>
+
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+
+    margin: 0;
+
+    background: #0e0e0e;
+
+    color: white;
+
+    font-family: Arial, sans-serif;
+
+    text-align: center;
+
+}
+
+
+.page {
+
+    display: none;
+
+    padding: 18px;
+
+}
+
+
+.active {
+
+    display: block;
+
+}
+
+
+.header {
+
+    font-size: 30px;
+
+    font-weight: bold;
+
+    padding: 20px;
+
+}
+
+
+.card {
+
+    max-width: 520px;
+
+    margin: 15px auto;
+
+    padding: 18px;
+
+    background: #191919;
+
+    border-radius: 18px;
+
+}
+
+
+button {
+
+    width: 95%;
+
+    max-width: 440px;
+
+    padding: 16px;
+
+    margin: 6px;
+
+    border: 0;
+
+    border-radius: 12px;
+
+    font-size: 17px;
+
+    color: white;
+
+    background: #292929;
+
+}
+
+
+button:active {
+
+    transform: scale(0.98);
+
+}
+
+
+.green {
+
+    background: #176b36;
+
+}
+
+
+.red {
+
+    background: #851f1f;
+
+}
+
+
+.orange {
+
+    background: #8a4c14;
+
+}
+
+
+.back {
+
+    background: #333;
+
+}
+
+
+.small {
+
+    width: 29%;
+
+    max-width: 130px;
+
+    font-size: 20px;
+
+}
+
+
+input,
+textarea {
+
+    width: 95%;
+
+    max-width: 450px;
+
+    padding: 15px;
+
+    margin: 7px;
+
+    background: #222;
+
+    border: 1px solid #444;
+
+    border-radius: 12px;
+
+    color: white;
+
+    font-size: 17px;
+
+}
+
+
+textarea {
+
+    min-height: 300px;
+
+}
+
+
+.movie,
+.note,
+.youtube-result {
+
+    text-align: left;
+
+}
+
+
+.status {
+
+    color: #aaa;
+
+    min-height: 24px;
+
+}
+
+
+.warning {
+
+    color: #ffb55e;
+
+}
+
+
+#timeline {
+
+    width: 95%;
+
+}
+
+
+#volume {
+
+    width: 90%;
+
+}
+
+
+.modal {
+
+    display: none;
+
+    position: fixed;
+
+    z-index: 100;
+
+    left: 0;
+
+    top: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    background: rgba(0,0,0,0.85);
+
+    align-items: center;
+
+    justify-content: center;
+
+}
+
+
+.modal-content {
+
+    width: 90%;
+
+    max-width: 400px;
+
+    background: #1b1b1b;
+
+    border-radius: 18px;
+
+    padding: 25px;
+
+}
+
+
+.youtube-title {
+
+    font-weight: bold;
+
+}
+
+
+.youtube-channel {
+
+    color: #aaa;
+
+    font-size: 14px;
+
+}
+
+
+hr {
+
+    border: 0;
+
+    border-top: 1px solid #333;
+
+    margin: 20px 0;
+
+}
+
+</style>
+
+<link rel="stylesheet" href="/static/dashboard.css">
+<script defer src="/static/dashboard.js"></script>
+</head>
+
+
+<body>
+
+
+<script>
+
+const CSRF_TOKEN = "{{ csrf }}";
+
+
+function api(
+    url,
+    data
+) {
+
+    return fetch(
+        url,
+        {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json",
+
+                "X-CSRF-Token":
+                    CSRF_TOKEN
+
+            },
+
+            body:
+                JSON.stringify(
+                    data || {}
+                )
+
+        }
+    )
+
+    .then(async response => {
+
+        const result =
+            await response.json();
+
+
+        if (
+            response.status === 401
+        ) {
+
+            window.location =
+                "/login";
+
+            throw new Error(
+                "Authentication required"
+            );
+
+        }
+
+
+        return result;
+
+    });
+
+}
+
+
+function showPage(id) {
+    clearInterval(window.statusTimer);
+    if (id === "statusPage") {
+        window.statusTimer = setInterval(() => {
+            if (!document.hidden) loadLaptopStatus();
+        }, 3000);
+    }
+
+    if (
+        id !== "desktopRemotePage"
+        && typeof stopAutoPreview === "function"
+    ) {
+        stopAutoPreview();
+    }
+
+    window.scrollTo({
+        top: 0,
+        behavior: "instant"
+    });
+
+    document
+        .querySelectorAll(
+            ".page"
+        )
+        .forEach(page => {
+
+            page.classList.remove(
+                "active"
+            );
+
+        });
+
+
+    document
+        .getElementById(id)
+        .classList.add(
+            "active"
+        );
+
+}
+
+</script>
+
+
+
+<!-- ================================================= -->
+<!-- HOME -->
+<!-- ================================================= -->
+
+<div
+    id="homePage"
+    class="page active"
+>
+
+
+<div class="header">
+
+ROCK · 2.0
+
+</div>
+
+
+<p>
+Connected · {{ "Windows" if windows else "Linux" }}
+</p>
+
+
+<div class="card">
+
+
+<h3>
+Applications
+</h3>
+
+
+{% if windows %}
+<button onclick="openVLC()">
+
+🎬 VLC
+
+</button>
+{% endif %}
+
+
+<button onclick="openNotes()">
+
+📝 Notes
+
+</button>
+
+
+{% if windows %}
+<button onclick="showPage('launcherPage')">
+🚀 Quick Launcher
+</button>
+{% endif %}
+
+<button onclick="openDesktopRemote()">
+🖱️ Desktop Remote
+</button>
+
+<button class="primary-action" onclick="showPage('slidesPage')">Presentation remote</button>
+<button onclick="showPage('devicesPage'); listDevices()">Connected devices</button>
+<button onclick="openLaptopStatus()">
+📊 Status
+</button>
+
+<button onclick="openRockFiles()">
+📁 Files
+</button>
+
+<button
+    onclick="showPage('clipboardPage')"
+>
+📋 Clipboard
+</button>
+
+
+{% if windows %}
+<button onclick="showPage('bravePage')">
+
+🌐 Brave
+
+</button>
+
+
+<button onclick="showPage('youtubePage')">
+
+📺 YouTube
+
+</button>
+{% endif %}
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h3>
+⚙️ System
+</h3>
+
+
+<button onclick="openDeviceControls()">
+
+🔆 Display & Volume
+
+</button>
+
+
+<button onclick="lockLaptop()">
+
+🔒 Lock Laptop
+
+</button>
+
+
+{% if windows %}
+<button
+    class="orange"
+    onclick="powerDialog('restart')"
+>
+
+🔄 Restart Laptop
+
+</button>
+
+
+<button
+    class="red"
+    onclick="powerDialog('shutdown')"
+>
+
+⏻ Shutdown Laptop
+
+</button>
+{% endif %}
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<button
+    class="red"
+    onclick="logout()"
+>
+
+🚪 Logout
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- DISPLAY & VOLUME -->
+<!-- ================================================= -->
+
+<div
+    id="deviceControlsPage"
+    class="page"
+>
+
+<div class="header">
+🔆 DISPLAY & VOLUME
+</div>
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+← ROCK
+</button>
+
+<div class="card">
+
+<h3>🔆 Brightness</h3>
+
+<input
+    id="systemBrightness"
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    oninput="brightnessText.innerText = this.value + '%'"
+    onchange="setBrightness(this.value)"
+>
+
+<p id="brightnessText">50%</p>
+
+<button
+    class="small"
+    onclick="changeBrightness(-10)"
+>
+−10
+</button>
+
+<button
+    class="small"
+    onclick="changeBrightness(10)"
+>
++10
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h3>🔊 System Volume</h3>
+
+<input
+    id="systemVolume"
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    oninput="systemVolumeText.innerText = this.value + '%'"
+    onchange="setSystemVolume(this.value)"
+>
+
+<p id="systemVolumeText">50%</p>
+
+<button
+    class="small"
+    onclick="changeSystemVolume(-10)"
+>
+−10
+</button>
+
+<button
+    class="small"
+    onclick="changeSystemVolume(10)"
+>
++10
+</button>
+
+<br>
+
+<button onclick="toggleSystemMute()">
+🔇 Mute / Unmute
+</button>
+
+<p
+    id="deviceControlStatus"
+    class="status"
+></p>
+
+</div>
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- VLC LIBRARY -->
+<!-- ================================================= -->
+
+<div
+    id="vlcPage"
+    class="page"
+>
+
+
+<div class="header">
+
+🎬 VLC
+
+</div>
+
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+
+← ROCK
+
+</button>
+
+
+<div class="card">
+
+
+<h3>
+Movies
+</h3>
+
+
+<div id="movieList">
+
+Loading...
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- VLC PLAYER -->
+<!-- ================================================= -->
+
+<div
+    id="vlcPlayerPage"
+    class="page"
+>
+
+
+<button
+    class="back"
+    onclick="showPage('vlcPage')"
+>
+
+← Movies
+
+</button>
+
+
+<div class="header">
+
+🎬 NOW PLAYING
+
+</div>
+
+
+<h3 id="movieName">
+
+Movie
+
+</h3>
+
+
+<div class="card">
+
+
+<p>
+Timeline
+</p>
+
+
+<input
+
+    id="timeline"
+
+    type="range"
+
+    min="0"
+
+    max="100"
+
+    value="0"
+
+    oninput="
+        timelineText.innerText =
+        this.value + '%'
+    "
+
+    onchange="
+        seekVLC(this.value)
+    "
+
+>
+
+
+<p id="timelineText">
+0%
+</p>
+
+
+<button
+    class="small"
+    onclick="vlc('pause')"
+>
+
+⏯
+
+</button>
+
+
+<br>
+
+
+<p>
+Volume
+</p>
+
+
+<input
+
+    id="volume"
+
+    type="range"
+
+    min="0"
+
+    max="100"
+
+    value="50"
+
+    oninput="
+        vlcVolume(this.value)
+    "
+
+>
+
+
+<br>
+
+
+<button
+    onclick="vlc('fullscreen')"
+>
+
+⛶ Fullscreen
+
+</button>
+
+
+<button
+    class="red"
+    onclick="closeVLC()"
+>
+
+❌ Close VLC
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- NOTES -->
+<!-- ================================================= -->
+
+<div
+    id="notesPage"
+    class="page"
+>
+
+
+<div class="header">
+
+📝 ROCK NOTES
+
+</div>
+
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+
+← ROCK
+
+</button>
+
+
+<div class="card">
+
+
+<button
+    class="green"
+    onclick="newNote()"
+>
+
+➕ New Note
+
+</button>
+
+
+<div id="notesList">
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- NOTE EDITOR -->
+<!-- ================================================= -->
+
+<div
+    id="noteEditorPage"
+    class="page"
+>
+
+
+<button
+    class="back"
+    onclick="openNotes()"
+>
+
+← Notes
+
+</button>
+
+
+<div class="header">
+
+📝 Editor
+
+</div>
+
+
+<div class="card">
+
+
+<input
+
+    id="noteFilename"
+
+    placeholder="filename.txt"
+
+>
+
+
+<textarea
+
+    id="noteText"
+
+    placeholder="Write here..."
+
+></textarea>
+
+
+<button
+    class="green"
+    onclick="saveNote()"
+>
+
+💾 Save
+
+</button>
+
+
+<button onclick="openNoteLaptop()">
+
+💻 Open on Laptop
+
+</button>
+
+
+<button
+    class="red"
+    onclick="deleteNote()"
+>
+
+🗑 Delete
+
+</button>
+
+
+<p
+    id="noteStatus"
+    class="status"
+></p>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+
+<!-- ================================================= -->
+<!-- QUICK LAUNCHER -->
+<!-- ================================================= -->
+
+<div id="launcherPage" class="page">
+
+<div class="header">
+🚀 Quick Launcher
+</div>
+
+<button class="back" onclick="showPage('homePage')">
+← ROCK
+</button>
+
+<div class="card">
+
+<h3>💻 Development</h3>
+
+<button onclick="quickLaunch('vscode')">
+💙 VS Code
+</button>
+
+<button onclick="quickLaunch('gitbash')">
+⌨️ Git Bash
+</button>
+
+<button onclick="quickLaunch('rock_folder')">
+📁 Rocky Project
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>🧰 Windows Tools</h3>
+
+<button onclick="quickLaunch('explorer')">
+📂 File Explorer
+</button>
+
+<button onclick="quickLaunch('calculator')">
+🧮 Calculator
+</button>
+</div>
+
+<div class="card"><p id="launcherStatus" class="status"></p></div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- DESKTOP REMOTE -->
+<!-- ================================================= -->
+
+<div id="desktopRemotePage" class="page">
+
+<div class="header">
+🖱️ Desktop Remote
+</div>
+
+<button class="back" onclick="showPage('homePage')">
+← ROCK
+</button>
+
+<div class="card">
+
+<h3>📸 Laptop Screen</h3>
+
+<img
+    id="desktopScreenPreview"
+    alt="Laptop screen preview"
+    style="width:100%;height:auto;border-radius:10px;border:1px solid #666;display:none;"
+>
+
+<p id="desktopScreenPlaceholder" class="status">
+Press Refresh Screen to capture the laptop display.
+</p>
+
+<button
+    class="green"
+    onclick="refreshDesktopScreen()"
+>
+📸 Refresh Screen
+</button>
+
+<button
+    id="autoPreviewButton"
+    onclick="toggleAutoPreview()"
+>
+▶️ Start Auto Preview
+</button>
+
+<select
+    id="autoPreviewSpeed"
+    onchange="restartAutoPreviewIfRunning()"
+>
+<option value="2000">Every 2 seconds</option>
+<option value="1000" selected>Every 1 second</option>
+<option value="500">Every 0.5 second</option>
+</select>
+
+<p class="status">
+RAM only • not saved to disk
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>🖱️ Touchpad</h3>
+
+<div
+    id="desktopTouchpad"
+    style="height:220px;border:2px solid #777;border-radius:14px;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;margin-bottom:12px;"
+>
+Drag finger to move mouse<br>Tap to click
+</div>
+
+<button onclick="desktopMouse('left_click')">👆 Left Click</button>
+<button onclick="desktopMouse('right_click')">🖱️ Right Click</button>
+<button onclick="desktopMouse('double_click')">👆👆 Double Click</button>
+
+<button onclick="desktopMouse('scroll_up')">▲ Scroll</button>
+<button onclick="desktopMouse('scroll_down')">▼ Scroll</button>
+
+</div>
+
+<div class="card">
+
+<h3>⌨️ Keyboard</h3>
+
+<input
+    id="desktopTypeInput"
+    placeholder="Text to type on laptop"
+>
+
+<button class="green" onclick="desktopTypeText()">
+⌨️ Type Text
+</button>
+
+<button onclick="desktopKey('enter')">↵ Enter</button>
+<button onclick="desktopKey('escape')">Esc</button>
+<button onclick="desktopKey('tab')">Tab</button>
+<button onclick="desktopKey('backspace')">⌫ Backspace</button>
+
+<button onclick="desktopKey('up')">↑</button>
+<button onclick="desktopKey('left')">←</button>
+<button onclick="desktopKey('down')">↓</button>
+<button onclick="desktopKey('right')">→</button>
+
+</div>
+
+<div class="card">
+
+<h3>⚡ Shortcuts</h3>
+
+<button onclick="desktopShortcut('copy')">📋 Copy</button>
+<button onclick="desktopShortcut('paste')">📥 Paste</button>
+<button onclick="desktopShortcut('select_all')">Select All</button>
+<button onclick="desktopShortcut('undo')">↶ Undo</button>
+
+<button onclick="desktopShortcut('alt_tab')">🔄 Alt + Tab</button>
+<button onclick="desktopShortcut('desktop')">🖥️ Show Desktop</button>
+<button onclick="desktopShortcut('task_manager')">⚙️ Task Manager</button>
+
+<p id="desktopRemoteStatus" class="status"></p>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- LAPTOP STATUS -->
+<!-- ================================================= -->
+
+{% include "extras.html" %}
+<div id="statusPage" class="page">
+
+<div class="header">
+📊 Laptop Status
+</div>
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+← ROCK
+</button>
+
+<div class="card">
+
+<h3>🔋 Battery</h3>
+<p id="statusBattery">Loading...</p>
+
+<h3>🧠 Performance</h3>
+<canvas id="performance" width="600" height="160" aria-label="CPU and memory usage over time"></canvas>
+<p class="legend">CPU · mint &nbsp; RAM · blue &nbsp; / &nbsp; 3s intervals</p>
+<p id="statusCpu">CPU: --</p>
+<p id="statusRam">RAM: --</p>
+
+<h3>💾 Storage</h3>
+<p id="statusDisk">Disk: --</p>
+
+<h3>🌐 Network</h3>
+<p id="statusHost">Computer: --</p>
+<p id="statusIp">IP: --</p>
+
+<h3>⏱️ System</h3>
+<p id="statusUptime">Uptime: --</p>
+
+<button
+    class="green"
+    onclick="loadLaptopStatus()"
+>
+🔄 Refresh Status
+</button>
+
+<p id="statusMessage" class="status"></p>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ROCK FILES -->
+<!-- ================================================= -->
+
+<div id="filesPage" class="page">
+
+<div class="header">📁 Rock Files</div>
+
+<button class="back" onclick="showPage('homePage')">← ROCK</button>
+
+<div class="card">
+<h3>📂 Safe Share Folder</h3>
+<p>Rock can access only <b>~/RockShare</b></p>
+<p id="filesCurrentPath" class="status">/</p>
+<button onclick="filesGoUp()">⬅ Parent Folder</button>
+<button onclick="loadRockFiles()">🔄 Refresh</button>
+</div>
+
+<div class="card">
+<h3>⬆ Upload to Laptop</h3>
+<input id="rockFileUpload" type="file">
+<button class="green" onclick="uploadRockFile()">⬆ Upload</button>
+</div>
+
+<div class="card">
+<h3>📁 Create Folder</h3>
+<input id="newFolderName" placeholder="Folder name">
+<button onclick="createRockFolder()">➕ Create Folder</button>
+</div>
+
+<div class="card">
+<h3>📄 Files</h3>
+<div id="rockFilesList">Loading...</div>
+<p id="filesStatus" class="status"></p>
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- ROCK CLIPBOARD -->
+<!-- ================================================= -->
+
+<div
+    id="clipboardPage"
+    class="page"
+>
+
+<div class="header">
+📋 Rock Clipboard
+</div>
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+← ROCK
+</button>
+
+<div class="card">
+
+<h3>📱 → 💻 Send to Laptop</h3>
+
+<textarea
+    id="clipboardSendText"
+    placeholder="Paste or type text here..."
+    style="width:100%;min-height:130px;box-sizing:border-box;border-radius:10px;padding:10px;"
+></textarea>
+
+<button
+    class="green"
+    onclick="sendClipboardToLaptop()"
+>
+📋 Copy to Laptop Clipboard
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>💻 → 📱 Get from Laptop</h3>
+
+<button onclick="getClipboardFromLaptop()">
+📥 Get Laptop Clipboard
+</button>
+
+<textarea
+    id="clipboardReceiveText"
+    readonly
+    placeholder="Laptop clipboard will appear here..."
+    style="width:100%;min-height:130px;box-sizing:border-box;border-radius:10px;padding:10px;"
+></textarea>
+
+<button onclick="copyReceivedClipboard()">
+📱 Copy on Phone
+</button>
+
+<p id="clipboardStatus" class="status"></p>
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- BRAVE -->
+<!-- ================================================= -->
+
+<div
+    id="bravePage"
+    class="page"
+>
+
+
+<div class="header">
+
+🌐 BRAVE
+
+</div>
+
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+
+← ROCK
+
+</button>
+
+
+
+<div class="card">
+
+
+<h3>
+🔎 Search / URL
+</h3>
+
+
+<input
+
+    id="braveInput"
+
+    placeholder="Search or enter website"
+
+>
+
+
+<button
+    class="green"
+    onclick="braveGo()"
+>
+
+🚀 Go
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h3>
+🧭 Navigation
+</h3>
+
+
+<button
+    class="small"
+    onclick="brave('back')"
+>
+
+←
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('refresh')"
+>
+
+↻
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('forward')"
+>
+
+→
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h3>
+📜 Page
+</h3>
+
+
+<button onclick="brave('scroll_up')">
+
+▲ Scroll Up
+
+</button>
+
+
+<button onclick="brave('scroll_down')">
+
+▼ Scroll Down
+
+</button>
+
+
+<button onclick="brave('page_up')">
+
+⬆ Page Up
+
+</button>
+
+
+<button onclick="brave('page_down')">
+
+⬇ Page Down
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('top')"
+>
+
+⏫
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('bottom')"
+>
+
+⏬
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h3>
+🔍 Zoom
+</h3>
+
+
+<button
+    class="small"
+    onclick="brave('zoom_out')"
+>
+
+−
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('zoom_reset')"
+>
+
+100%
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('zoom_in')"
+>
+
++
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<h3>
+📑 Tabs
+</h3>
+
+
+<button onclick="brave('new_tab')">
+
+➕ New Tab
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('previous_tab')"
+>
+
+◀
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('next_tab')"
+>
+
+▶
+
+</button>
+
+
+<button
+    class="red"
+    onclick="brave('close_tab')"
+>
+
+❌ Close Current Tab
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+<button class="green" onclick="brave('bring_front')">
+📌 Bring Browser to Front
+</button>
+
+<p class="status">Shows the existing Brave window on top. Does not open a new tab.</p>
+
+</div>
+
+
+<div class="card">
+
+
+<h3>
+🖱️ Browser Touchpad (Rock v3)
+</h3>
+
+
+<div
+    id="braveTouchpad"
+    style="height:180px;border:2px solid #777;border-radius:14px;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;margin-bottom:12px;"
+>
+
+Drag here to move laptop mouse<br>Tap to click
+
+</div>
+
+
+<button onclick="braveMouse('left_click')">
+👆 Left Click
+</button>
+
+
+<button onclick="braveMouse('right_click')">
+🖱️ Right Click
+</button>
+
+
+<button onclick="braveMouse('scroll_up')">
+▲ Scroll
+</button>
+
+
+<button onclick="braveMouse('scroll_down')">
+▼ Scroll
+</button>
+
+
+<input
+    id="braveTypeInput"
+    placeholder="Text to type on laptop"
+>
+
+
+<button
+    class="green"
+    onclick="braveTypeText()"
+>
+⌨️ Type Text
+</button>
+
+
+</div>
+
+
+<div class="card">
+
+
+<h3>
+📺 Generic Media
+</h3>
+
+
+<button
+    class="small"
+    onclick="brave('media_back')"
+>
+
+⏪
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('media_play')"
+>
+
+⏯
+
+</button>
+
+
+<button
+    class="small"
+    onclick="brave('media_forward')"
+>
+
+⏩
+
+</button>
+
+
+<button onclick="brave('media_mute')">
+
+🔇 Mute
+
+</button>
+
+
+<button onclick="brave('media_fullscreen')">
+
+⛶ Fullscreen
+
+</button>
+
+
+</div>
+
+
+
+<div class="card">
+
+
+<button onclick="brave('open')">
+
+🚀 Open Brave
+
+</button>
+
+
+<button
+    class="red"
+    onclick="brave('close_brave')"
+>
+
+🛑 Close Brave
+
+</button>
+
+
+<p
+    id="braveStatus"
+    class="status"
+></p>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- YOUTUBE SEARCH -->
+<!-- ================================================= -->
+
+<div
+    id="youtubePage"
+    class="page"
+>
+
+
+<div class="header">
+
+📺 YouTube
+
+</div>
+
+
+<button
+    class="back"
+    onclick="showPage('homePage')"
+>
+
+← ROCK
+
+</button>
+
+
+<div class="card">
+
+
+<h3>
+🔎 Search YouTube
+</h3>
+
+
+<input
+
+    id="youtubeSearch"
+
+    placeholder="Search videos..."
+
+>
+
+
+<button
+    class="green"
+    onclick="searchYouTube()"
+>
+
+🔎 Search
+
+</button>
+
+
+<p
+    id="youtubeStatus"
+    class="status"
+></p>
+
+
+</div>
+
+
+
+<div
+    id="youtubeResults"
+    class="card"
+>
+
+Search for a video.
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- YOUTUBE PLAYER -->
+<!-- ================================================= -->
+
+<div
+    id="youtubePlayerPage"
+    class="page"
+>
+
+
+<button
+    class="back"
+    onclick="showPage('youtubePage')"
+>
+
+← Results
+
+</button>
+
+
+<div class="header">
+
+📺 YOUTUBE REMOTE
+
+</div>
+
+
+<div class="card">
+
+
+<h3 id="youtubePlaying">
+
+YouTube
+
+</h3>
+
+
+<p id="youtubeChannel"></p>
+
+
+<button class="green" onclick="youtubeControl('bring_front')">
+📌 Bring YouTube to Front
+</button>
+
+
+<hr>
+
+
+<button
+    class="small"
+    onclick="youtubeControl('back10')"
+>
+
+⏪
+
+</button>
+
+
+<button
+    class="small"
+    onclick="youtubeControl('play')"
+>
+
+⏯
+
+</button>
+
+
+<button
+    class="small"
+    onclick="youtubeControl('forward10')"
+>
+
+⏩
+
+</button>
+
+
+<p>
+10 sec back • Play/Pause • 10 sec forward
+</p>
+
+
+<button onclick="youtubeControl('volume_up')">
+
+🔊 Volume +
+
+</button>
+
+
+<button onclick="youtubeControl('volume_down')">
+
+🔉 Volume -
+
+</button>
+
+
+<button onclick="youtubeControl('mute')">
+
+🔇 Mute
+
+</button>
+
+
+<button onclick="youtubeControl('fullscreen')">
+
+⛶ Fullscreen
+
+</button>
+
+
+<hr>
+
+
+<button onclick="youtubeControl('previous')">
+
+⏮ Previous Video
+
+</button>
+
+
+<button onclick="youtubeControl('next')">
+
+⏭ Next Video
+
+</button>
+
+
+<hr>
+
+
+<button onclick="youtubeControl('theater')">
+
+🎭 Theater Mode
+
+</button>
+
+
+<button onclick="youtubeControl('captions')">
+
+CC Captions
+
+</button>
+
+
+<hr>
+
+
+<button
+    class="red"
+    onclick="youtubeControl('close_tab')"
+>
+
+❌ Close Video Tab (Rock v3)
+
+</button>
+
+
+<p
+    id="youtubeRemoteStatus"
+    class="status"
+></p>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================================================= -->
+<!-- POWER MODAL -->
+<!-- ================================================= -->
+
+<div
+    id="powerModal"
+    class="modal"
+>
+
+
+<div class="modal-content">
+
+
+<h2 id="powerTitle">
+
+⚠️ Power
+
+</h2>
+
+
+<p id="powerMessage">
+
+</p>
+
+
+<input
+
+    id="powerPassword"
+
+    type="password"
+
+    placeholder="ROCK Password"
+
+>
+
+
+<p
+    id="powerError"
+    class="warning"
+></p>
+
+
+<button
+    onclick="closePowerDialog()"
+>
+
+Cancel
+
+</button>
+
+
+<button
+    id="powerConfirm"
+
+    class="red"
+
+    onclick="confirmPower()"
+>
+
+Confirm
+
+</button>
+
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+let powerAction = null;
+
+
+// =========================================================
+// LOGOUT
+// =========================================================
+
+function logout() {
+
+    api(
+        "/logout",
+        {}
+    )
+
+    .then(() => {
+
+        window.location =
+            "/login";
+
+    });
+
+}
+
+
+
+
+
+
+
+// =========================================================
+// QUICK LAUNCHER
+// =========================================================
+
+function quickLaunch(appName) {
+
+    api(
+        "/launcher/open",
+        {
+            app: appName
+        }
+    )
+    .then(result => {
+
+        launcherStatus.innerText =
+            result.message || "";
+
+    });
+
+}
+
+
+// =========================================================
+// DESKTOP REMOTE
+// =========================================================
+
+
+
+let autoPreviewTimer = null;
+let autoPreviewBusy = false;
+
+
+function toggleAutoPreview() {
+
+    if (autoPreviewTimer) {
+
+        stopAutoPreview();
+
+    }
+    else {
+
+        startAutoPreview();
+
+    }
+
+}
+
+
+function startAutoPreview() {
+
+    if (autoPreviewTimer) {
+        return;
+    }
+
+    const interval =
+        parseInt(
+            document.getElementById(
+                "autoPreviewSpeed"
+            ).value,
+            10
+        );
+
+    autoPreviewButton.innerText =
+        "⏹️ Stop Auto Preview";
+
+    // Show one frame immediately.
+    refreshDesktopScreen();
+
+    autoPreviewTimer =
+        setInterval(
+            () => {
+
+                if (!autoPreviewBusy) {
+                    refreshDesktopScreen();
+                }
+
+            },
+            interval
+        );
+
+}
+
+
+function stopAutoPreview() {
+
+    if (autoPreviewTimer) {
+
+        clearInterval(
+            autoPreviewTimer
+        );
+
+        autoPreviewTimer = null;
+
+    }
+
+    autoPreviewButton.innerText =
+        "▶️ Start Auto Preview";
+
+}
+
+
+function restartAutoPreviewIfRunning() {
+
+    if (!autoPreviewTimer) {
+        return;
+    }
+
+    stopAutoPreview();
+
+    startAutoPreview();
+
+}
+
+
+function refreshDesktopScreen() {
+
+    if (autoPreviewBusy) {
+        return;
+    }
+
+    autoPreviewBusy = true;
+
+    const image =
+        document.getElementById(
+            "desktopScreenPreview"
+        );
+
+    const placeholder =
+        document.getElementById(
+            "desktopScreenPlaceholder"
+        );
+
+    placeholder.innerText =
+        "Capturing...";
+
+    fetch(
+        "/desktop/screenshot",
+        {
+            method: "POST",
+            headers: {
+                "X-CSRF-Token": CSRF_TOKEN
+            },
+            credentials: "same-origin"
+        }
+    )
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error(
+                "Screenshot failed"
+            );
+        }
+
+        return response.blob();
+
+    })
+    .then(blob => {
+
+        const oldUrl =
+            image.dataset.objectUrl;
+
+        if (oldUrl) {
+            URL.revokeObjectURL(
+                oldUrl
+            );
+        }
+
+        const objectUrl =
+            URL.createObjectURL(
+                blob
+            );
+
+        image.dataset.objectUrl =
+            objectUrl;
+
+        image.src =
+            objectUrl;
+
+        image.style.display =
+            "block";
+
+        placeholder.innerText =
+            "Updated now";
+
+        autoPreviewBusy = false;
+
+    })
+    .catch(error => {
+
+        placeholder.innerText =
+            "Could not capture screen";
+
+        autoPreviewBusy = false;
+
+    });
+
+}
+
+
+let desktopTouchStartX = 0;
+let desktopTouchStartY = 0;
+let desktopLastX = 0;
+let desktopLastY = 0;
+let desktopMoved = false;
+
+
+function openDesktopRemote() {
+
+    showPage("desktopRemotePage");
+
+}
+
+
+function desktopMouse(action) {
+
+    api(
+        "/desktop/mouse",
+        {
+            action: action
+        }
+    )
+    .then(result => {
+
+        desktopRemoteStatus.innerText =
+            result.message || "";
+
+    });
+
+}
+
+
+function desktopMove(dx, dy) {
+
+    fetch(
+        "/desktop/move",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": CSRF_TOKEN
+            },
+            body: JSON.stringify({
+                dx: dx,
+                dy: dy
+            })
+        }
+    );
+
+}
+
+
+function desktopTypeText() {
+
+    const input =
+        document.getElementById("desktopTypeInput");
+
+    if (!input.value) {
+        return;
+    }
+
+    api(
+        "/desktop/type",
+        {
+            text: input.value
+        }
+    )
+    .then(result => {
+
+        desktopRemoteStatus.innerText =
+            result.message || "";
+
+        if (result.status === "success") {
+            input.value = "";
+        }
+
+    });
+
+}
+
+
+function desktopKey(key) {
+
+    api(
+        "/desktop/key",
+        {
+            key: key
+        }
+    );
+
+}
+
+
+function desktopShortcut(action) {
+
+    api(
+        "/desktop/shortcut",
+        {
+            action: action
+        }
+    );
+
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        const pad =
+            document.getElementById(
+                "desktopTouchpad"
+            );
+
+        if (!pad) {
+            return;
+        }
+
+        pad.addEventListener(
+            "pointerdown",
+            event => {
+
+                desktopTouchStartX =
+                    event.clientX;
+
+                desktopTouchStartY =
+                    event.clientY;
+
+                desktopLastX =
+                    event.clientX;
+
+                desktopLastY =
+                    event.clientY;
+
+                desktopMoved = false;
+
+                pad.setPointerCapture(
+                    event.pointerId
+                );
+
+            }
+        );
+
+
+        pad.addEventListener(
+            "pointermove",
+            event => {
+
+                if (
+                    !pad.hasPointerCapture(
+                        event.pointerId
+                    )
+                ) {
+                    return;
+                }
+
+                const dx =
+                    event.clientX
+                    - desktopLastX;
+
+                const dy =
+                    event.clientY
+                    - desktopLastY;
+
+                desktopLastX =
+                    event.clientX;
+
+                desktopLastY =
+                    event.clientY;
+
+                if (
+                    Math.abs(
+                        event.clientX
+                        - desktopTouchStartX
+                    ) > 4
+                    ||
+                    Math.abs(
+                        event.clientY
+                        - desktopTouchStartY
+                    ) > 4
+                ) {
+                    desktopMoved = true;
+                }
+
+                if (
+                    Math.abs(dx) >= 1
+                    || Math.abs(dy) >= 1
+                ) {
+
+                    // Slight acceleration makes the phone pad
+                    // comfortable on a laptop-sized display.
+                    desktopMove(
+                        Math.round(dx * 1.6),
+                        Math.round(dy * 1.6)
+                    );
+
+                }
+
+            }
+        );
+
+
+        pad.addEventListener(
+            "pointerup",
+            event => {
+
+                if (!desktopMoved) {
+                    desktopMouse(
+                        "left_click"
+                    );
+                }
+
+                try {
+                    pad.releasePointerCapture(
+                        event.pointerId
+                    );
+                }
+                catch (error) {
+                }
+
+            }
+        );
+
+    }
+);
+
+
+// =========================================================
+// LAPTOP STATUS
+// =========================================================
+
+function openLaptopStatus() {
+
+    showPage("statusPage");
+
+    loadLaptopStatus();
+
+}
+
+
+function loadLaptopStatus() {
+
+    api(
+        "/system/status",
+        {}
+    )
+    .then(result => {
+
+        if (result.status !== "success") {
+
+            statusMessage.innerText =
+                result.message || "Could not read laptop status";
+
+            return;
+        }
+
+        statusBattery.innerText =
+            result.battery.available
+            ? (
+                result.battery.percent + "%"
+                + (result.battery.charging ? " • Charging ⚡" : " • On battery")
+            )
+            : "Battery information unavailable";
+
+        plotStatus(result.cpu_percent, result.ram.percent);
+        statusCpu.innerText =
+            "CPU: " + result.cpu_percent + "%";
+
+        statusRam.innerText =
+            "RAM: "
+            + result.ram.percent + "% used"
+            + " • "
+            + result.ram.used_gb + " / "
+            + result.ram.total_gb + " GB";
+
+        statusDisk.innerText =
+            "Disk: "
+            + result.disk.percent + "% used"
+            + " • "
+            + result.disk.free_gb + " GB free";
+
+        statusHost.innerText =
+            "Computer: " + result.hostname;
+
+        statusIp.innerText =
+            "IP: " + result.ip;
+
+        statusUptime.innerText =
+            "Uptime: " + result.uptime;
+
+        statusMessage.innerText =
+            "Updated now";
+
+    });
+
+}
+
+
+// =========================================================
+// ROCK FILES
+// =========================================================
+
+let rockFilesPath = "";
+
+function openRockFiles() {
+    rockFilesPath = "";
+    showPage("filesPage");
+    loadRockFiles();
+}
+
+function loadRockFiles() {
+    api("/files/list", {path: rockFilesPath}).then(result => {
+        if (result.status !== "success") {
+            filesStatus.innerText = result.message || "Could not load files";
+            return;
+        }
+
+        rockFilesPath = result.path || "";
+        filesCurrentPath.innerText = "/" + rockFilesPath;
+
+        const list = document.getElementById("rockFilesList");
+        list.innerHTML = "";
+
+        if (!result.items.length) {
+            list.innerHTML = "<p>Folder is empty.</p>";
+            return;
+        }
+
+        result.items.forEach(item => {
+            const row = document.createElement("div");
+            row.style.padding = "10px 0";
+            row.style.borderBottom = "1px solid #555";
+
+            const title = document.createElement("div");
+            title.textContent = (item.type === "folder" ? "📁 " : "📄 ") + item.name;
+            row.appendChild(title);
+
+            if (item.type === "folder") {
+                const b = document.createElement("button");
+                b.textContent = "📂 Open";
+                b.onclick = () => {
+                    rockFilesPath = item.path;
+                    loadRockFiles();
+                };
+                row.appendChild(b);
+            } else {
+                const b = document.createElement("button");
+                b.textContent = "⬇ Download";
+                b.onclick = () => {
+                    window.location = "/files/download?path=" + encodeURIComponent(item.path);
+                };
+                row.appendChild(b);
+            }
+
+            const rename = document.createElement("button");
+            rename.textContent = "✏️ Rename";
+            rename.onclick = () => renameRockItem(item);
+            row.appendChild(rename);
+
+            const del = document.createElement("button");
+            del.textContent = "🗑 Delete";
+            del.className = "red";
+            del.onclick = () => deleteRockItem(item);
+            row.appendChild(del);
+
+            list.appendChild(row);
+        });
+    });
+}
+
+function filesGoUp() {
+    if (!rockFilesPath) return;
+    const parts = rockFilesPath.split("/");
+    parts.pop();
+    rockFilesPath = parts.join("/");
+    loadRockFiles();
+}
+
+function uploadRockFile() {
+    const input = document.getElementById("rockFileUpload");
+    if (!input.files.length) {
+        filesStatus.innerText = "Choose a file first";
+        return;
+    }
+
+    const data = new FormData();
+    data.append("file", input.files[0]);
+    data.append("path", rockFilesPath);
+
+    fetch("/files/upload", {
+        method: "POST",
+        headers: {
+            "X-CSRF-Token": CSRF_TOKEN
+        },
+        body: data,
+        credentials: "same-origin"
+    })
+    .then(r => r.json())
+    .then(result => {
+        filesStatus.innerText = result.message || "";
+        if (result.status === "success") {
+            input.value = "";
+            loadRockFiles();
+        }
+    });
+}
+
+function createRockFolder() {
+    const input = document.getElementById("newFolderName");
+    const name = input.value.trim();
+    if (!name) return;
+
+    api("/files/mkdir", {path: rockFilesPath, name: name}).then(result => {
+        filesStatus.innerText = result.message || "";
+        if (result.status === "success") {
+            input.value = "";
+            loadRockFiles();
+        }
+    });
+}
+
+function renameRockItem(item) {
+    const name = prompt("New name:", item.name);
+    if (!name || name === item.name) return;
+
+    api("/files/rename", {path: item.path, name: name}).then(result => {
+        filesStatus.innerText = result.message || "";
+        if (result.status === "success") loadRockFiles();
+    });
+}
+
+function deleteRockItem(item) {
+    if (!confirm("Delete " + item.name + "?")) return;
+
+    api("/files/delete", {path: item.path}).then(result => {
+        filesStatus.innerText = result.message || "";
+        if (result.status === "success") loadRockFiles();
+    });
+}
+
+
+// =========================================================
+// ROCK CLIPBOARD
+// =========================================================
+
+function sendClipboardToLaptop() {
+
+    const value =
+        document.getElementById("clipboardSendText").value;
+
+    api(
+        "/clipboard/set",
+        {
+            text: value
+        }
+    )
+    .then(result => {
+
+        clipboardStatus.innerText =
+            result.message || "Done";
+
+    });
+
+}
+
+
+function getClipboardFromLaptop() {
+
+    api(
+        "/clipboard/get",
+        {}
+    )
+    .then(result => {
+
+        if (result.status === "success") {
+
+            clipboardReceiveText.value =
+                result.text || "";
+
+        }
+
+        clipboardStatus.innerText =
+            result.message || "";
+
+    });
+
+}
+
+
+async function copyReceivedClipboard() {
+
+    const value =
+        document.getElementById("clipboardReceiveText").value;
+
+    try {
+
+        await navigator.clipboard.writeText(value);
+
+        clipboardStatus.innerText =
+            "Copied on phone";
+
+    }
+    catch (error) {
+
+        clipboardReceiveText.focus();
+        clipboardReceiveText.select();
+
+        clipboardStatus.innerText =
+            "Select the text and use Copy";
+
+    }
+
+}
+
+
+// =========================================================
+// SYSTEM
+// =========================================================
+
+function openDeviceControls() {
+
+    showPage("deviceControlsPage");
+
+    api(
+        "/device-control",
+        {
+            action: "status"
+        }
+    )
+
+    .then(result => {
+
+        if (result.status !== "success") {
+
+            deviceControlStatus.innerText =
+                result.message;
+
+            return;
+        }
+
+        for (const [slider, label, value] of [
+            [systemBrightness, brightnessText, result.brightness],
+            [systemVolume, systemVolumeText, result.volume]
+        ]) {
+            slider.closest('.card').querySelectorAll('input,button').forEach(el => {
+                el.disabled = value === null;
+            });
+            if (value !== null) slider.value = value;
+            label.innerText = value === null ? "Unavailable" : value + "%";
+        }
+        deviceControlStatus.innerText = result.volume === null ? "Audio unavailable"
+            : (result.muted ? "System audio muted" : "System audio active");
+    });
+
+}
+
+
+function setBrightness(value) {
+
+    api(
+        "/device-control",
+        {
+            action: "brightness",
+            value: Number(value)
+        }
+    )
+
+    .then(result => {
+
+        deviceControlStatus.innerText =
+            result.message;
+
+        if (result.brightness !== undefined) {
+
+            systemBrightness.value =
+                result.brightness;
+
+            brightnessText.innerText =
+                result.brightness + "%";
+
+        }
+
+    });
+
+}
+
+
+function changeBrightness(amount) {
+
+    const value =
+        Math.max(
+            0,
+            Math.min(
+                100,
+                Number(systemBrightness.value)
+                + amount
+            )
+        );
+
+    systemBrightness.value = value;
+
+    brightnessText.innerText =
+        value + "%";
+
+    setBrightness(value);
+
+}
+
+
+function setSystemVolume(value) {
+
+    api(
+        "/device-control",
+        {
+            action: "volume",
+            value: Number(value)
+        }
+    )
+
+    .then(result => {
+
+        deviceControlStatus.innerText =
+            result.message;
+
+        if (result.volume !== undefined) {
+
+            systemVolume.value =
+                result.volume;
+
+            systemVolumeText.innerText =
+                result.volume + "%";
+
+        }
+
+    });
+
+}
+
+
+function changeSystemVolume(amount) {
+
+    const value =
+        Math.max(
+            0,
+            Math.min(
+                100,
+                Number(systemVolume.value)
+                + amount
+            )
+        );
+
+    systemVolume.value = value;
+
+    systemVolumeText.innerText =
+        value + "%";
+
+    setSystemVolume(value);
+
+}
+
+
+function toggleSystemMute() {
+
+    api(
+        "/device-control",
+        {
+            action: "mute"
+        }
+    )
+
+    .then(result => {
+
+        deviceControlStatus.innerText =
+            result.message;
+
+    });
+
+}
+
+
+function lockLaptop() {
+
+    api(
+        "/system-control",
+        {
+            action: "lock"
+        }
+    )
+
+    .then(result => {
+
+        alert(
+            result.message
+        );
+
+    });
+
+}
+
+
+function powerDialog(action) {
+
+    powerAction =
+        action;
+
+
+    powerPassword.value =
+        "";
+
+
+    powerError.innerText =
+        "";
+
+
+    if (
+        action ===
+        "restart"
+    ) {
+
+        powerTitle.innerText =
+            "⚠️ Restart Laptop?";
+
+
+        powerMessage.innerText =
+            "The laptop will restart and ROCK will disconnect.";
+
+
+        powerConfirm.innerText =
+            "🔄 Restart";
+
+    }
+
+    else {
+
+        powerTitle.innerText =
+            "⚠️ Shutdown Laptop?";
+
+
+        powerMessage.innerText =
+            "The laptop will turn off and ROCK will disconnect.";
+
+
+        powerConfirm.innerText =
+            "⏻ Shutdown";
+
+    }
+
+
+    powerModal.style.display =
+        "flex";
+
+}
+
+
+function closePowerDialog() {
+
+    powerModal.style.display =
+        "none";
+
+
+    powerAction =
+        null;
+
+}
+
+
+function confirmPower() {
+
+    const password =
+        powerPassword.value;
+
+
+    api(
+        "/system-control",
+        {
+
+            action:
+                powerAction,
+
+            password:
+                password
+
+        }
+    )
+
+    .then(result => {
+
+        if (
+            result.status ===
+            "success"
+        ) {
+
+            powerError.innerText =
+                result.message;
+
+        }
+
+        else {
+
+            powerError.innerText =
+                "❌ "
+                + result.message;
+
+        }
+
+    });
+
+}
+
+
+// =========================================================
+// VLC
+// =========================================================
+
+function openVLC() {
+
+    showPage(
+        "vlcPage"
+    );
+
+
+    movieList.innerHTML =
+        "Loading...";
+
+
+    fetch("/videos")
+
+    .then(response => {
+
+        if (
+            response.status === 401
+        ) {
+
+            window.location =
+                "/login";
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(videos => {
+
+        movieList.innerHTML =
+            "";
+
+
+        if (
+            videos.length === 0
+        ) {
+
+            movieList.innerHTML =
+                "No videos found.";
+
+            return;
+
+        }
+
+
+        videos.forEach(
+            video => {
+
+                const button =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                button.className =
+                    "movie";
+
+
+                button.innerText =
+                    "🎞️ " + video;
+
+
+                button.onclick =
+                    () => playMovie(
+                        video
+                    );
+
+
+                movieList.appendChild(
+                    button
+                );
+
+            }
+        );
+
+    });
+
+}
+
+
+function playMovie(filename) {
+
+    api(
+        "/play-video",
+        {
+            filename:
+                filename
+        }
+    )
+
+    .then(result => {
+
+        if (
+            result.status ===
+            "success"
+        ) {
+
+            movieName.innerText =
+                filename;
+
+
+            timeline.value =
+                0;
+
+
+            timelineText.innerText =
+                "0%";
+
+
+            showPage(
+                "vlcPlayerPage"
+            );
+
+        }
+
+        else {
+
+            alert(
+                result.message
+            );
+
+        }
+
+    });
+
+}
+
+
+function vlc(action) {
+
+    api(
+        "/vlc-control",
+        {
+            action:
+                action
+        }
+    );
+
+}
+
+
+function seekVLC(value) {
+
+    api(
+        "/vlc-control",
+        {
+
+            action:
+                "seek",
+
+            value:
+                value
+
+        }
+    );
+
+}
+
+
+function vlcVolume(value) {
+
+    api(
+        "/vlc-control",
+        {
+
+            action:
+                "volume",
+
+            value:
+                value
+
+        }
+    );
+
+}
+
+
+function closeVLC() {
+
+    api(
+        "/vlc-control",
+        {
+            action:
+                "close"
+        }
+    )
+
+    .then(() => {
+
+        showPage(
+            "vlcPage"
+        );
+
+    });
+
+}
+
+
+// =========================================================
+// NOTES
+// =========================================================
+
+function openNotes() {
+
+    showPage(
+        "notesPage"
+    );
+
+
+    fetch("/notes")
+
+    .then(response => {
+
+        if (
+            response.status === 401
+        ) {
+
+            window.location =
+                "/login";
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(files => {
+
+        notesList.innerHTML =
+            "";
+
+
+        if (
+            files.length === 0
+        ) {
+
+            notesList.innerHTML =
+                "<p>No notes.</p>";
+
+            return;
+
+        }
+
+
+        files.forEach(
+            file => {
+
+                const button =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                button.className =
+                    "note";
+
+
+                button.innerText =
+                    "📄 " + file;
+
+
+                button.onclick =
+                    () => readNote(
+                        file
+                    );
+
+
+                notesList.appendChild(
+                    button
+                );
+
+            }
+        );
+
+    });
+
+}
+
+
+function newNote() {
+
+    noteFilename.value =
+        "";
+
+
+    noteText.value =
+        "";
+
+
+    noteStatus.innerText =
+        "New note";
+
+
+    showPage(
+        "noteEditorPage"
+    );
+
+}
+
+
+function readNote(filename) {
+
+    api(
+        "/note/read",
+        {
+            filename:
+                filename
+        }
+    )
+
+    .then(result => {
+
+        if (
+            result.status ===
+            "success"
+        ) {
+
+            noteFilename.value =
+                result.filename;
+
+
+            noteText.value =
+                result.text;
+
+
+            noteStatus.innerText =
+                "Loaded";
+
+
+            showPage(
+                "noteEditorPage"
+            );
+
+        }
+
+    });
+
+}
+
+
+function saveNote() {
+
+    api(
+        "/note/save",
+        {
+
+            filename:
+                noteFilename.value,
+
+            text:
+                noteText.value
+
+        }
+    )
+
+    .then(result => {
+
+        noteStatus.innerText =
+            result.message;
+
+
+        if (
+            result.status ===
+            "success"
+        ) {
+
+            noteFilename.value =
+                result.filename;
+
+        }
+
+    });
+
+}
+
+
+function openNoteLaptop() {
+
+    api(
+        "/note/open",
+        {
+            filename:
+                noteFilename.value
+        }
+    )
+
+    .then(result => {
+
+        noteStatus.innerText =
+            result.message;
+
+    });
+
+}
+
+
+function deleteNote() {
+
+    if (
+        !confirm(
+            "Delete this note?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    api(
+        "/note/delete",
+        {
+            filename:
+                noteFilename.value
+        }
+    )
+
+    .then(result => {
+
+        if (
+            result.status ===
+            "success"
+        ) {
+
+            openNotes();
+
+        }
+
+        else {
+
+            noteStatus.innerText =
+                result.message;
+
+        }
+
+    });
+
+}
+
+
+// =========================================================
+// BRAVE
+// =========================================================
+
+function brave(action) {
+
+    braveStatus.innerText =
+        "Sending...";
+
+
+    api(
+        "/brave-control",
+        {
+            action:
+                action
+        }
+    )
+
+    .then(result => {
+
+        braveStatus.innerText =
+            result.message;
+
+    });
+
+}
+
+
+function braveGo() {
+
+    api(
+        "/brave-control",
+        {
+
+            action:
+                "go",
+
+            value:
+                braveInput.value
+
+        }
+    )
+
+    .then(result => {
+
+        braveStatus.innerText =
+            result.message;
+
+    });
+
+}
+
+
+// =========================================================
+// BRAVE TOUCHPAD / MOUSE
+// =========================================================
+
+function braveMouse(action, dx = 0, dy = 0) {
+
+    return api(
+        "/brave-control",
+        {
+            action: action,
+            dx: dx,
+            dy: dy
+        }
+    ).then(result => {
+        braveStatus.innerText = result.message;
+        return result;
+    });
+}
+
+
+function braveTypeText() {
+
+    const text = braveTypeInput.value;
+
+    if (!text) {
+        return;
+    }
+
+    api(
+        "/brave-control",
+        {
+            action: "type_text",
+            value: text
+        }
+    ).then(result => {
+        braveStatus.innerText = result.message;
+    });
+}
+
+
+let touchpadLastX = null;
+let touchpadLastY = null;
+let touchpadMoved = false;
+let touchpadPendingX = 0;
+let touchpadPendingY = 0;
+let touchpadSending = false;
+
+function sendTouchpadMove() {
+
+    if (touchpadSending || (touchpadPendingX === 0 && touchpadPendingY === 0)) {
+        return;
+    }
+
+    const dx = touchpadPendingX;
+    const dy = touchpadPendingY;
+
+    touchpadPendingX = 0;
+    touchpadPendingY = 0;
+    touchpadSending = true;
+
+    braveMouse("mouse_move", dx, dy).finally(() => {
+        touchpadSending = false;
+        if (touchpadPendingX !== 0 || touchpadPendingY !== 0) {
+            sendTouchpadMove();
+        }
+    });
+}
+
+window.addEventListener("load", () => {
+
+    const pad = document.getElementById("braveTouchpad");
+
+    if (!pad) return;
+
+    pad.addEventListener("pointerdown", event => {
+        pad.setPointerCapture(event.pointerId);
+        touchpadLastX = event.clientX;
+        touchpadLastY = event.clientY;
+        touchpadMoved = false;
+    });
+
+    pad.addEventListener("pointermove", event => {
+
+        if (touchpadLastX === null || touchpadLastY === null) return;
+
+        const dx = event.clientX - touchpadLastX;
+        const dy = event.clientY - touchpadLastY;
+
+        touchpadLastX = event.clientX;
+        touchpadLastY = event.clientY;
+
+        if (Math.abs(dx) + Math.abs(dy) > 1) {
+            touchpadMoved = true;
+            touchpadPendingX += Math.round(dx * 1.5);
+            touchpadPendingY += Math.round(dy * 1.5);
+            sendTouchpadMove();
+        }
+    });
+
+    pad.addEventListener("pointerup", () => {
+        if (!touchpadMoved) {
+            braveMouse("left_click");
+        }
+        touchpadLastX = null;
+        touchpadLastY = null;
+    });
+
+    pad.addEventListener("pointercancel", () => {
+        touchpadLastX = null;
+        touchpadLastY = null;
+    });
+});
+
+
+// =========================================================
+// YOUTUBE SEARCH
+// =========================================================
+
+function searchYouTube() {
+
+    const query =
+        youtubeSearch.value.trim();
+
+
+    if (!query) {
+
+        return;
+
+    }
+
+
+    youtubeStatus.innerText =
+        "Searching YouTube...";
+
+
+    youtubeResults.innerHTML =
+        "Loading...";
+
+
+    api(
+        "/youtube/search",
+        {
+            query:
+                query
+        }
+    )
+
+    .then(result => {
+
+        youtubeResults.innerHTML =
+            "";
+
+
+        if (
+            result.status !==
+            "success"
+        ) {
+
+            youtubeStatus.innerText =
+                result.message;
+
+            return;
+
+        }
+
+
+        youtubeStatus.innerText =
+            result.results.length
+            + " results";
+
+
+        result.results.forEach(
+            video => {
+
+                const button =
+                    document.createElement(
+                        "button"
+                    );
+
+
+                button.className =
+                    "youtube-result";
+
+
+                const title =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                title.className =
+                    "youtube-title";
+
+
+                title.textContent =
+                    "▶ " + video.title;
+
+
+                const channel =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                channel.className =
+                    "youtube-channel";
+
+
+                channel.textContent =
+                    video.channel || "";
+
+
+                button.appendChild(
+                    title
+                );
+
+
+                button.appendChild(
+                    channel
+                );
+
+
+                button.onclick =
+                    () => playYouTube(
+                        video
+                    );
+
+
+                youtubeResults.appendChild(
+                    button
+                );
+
+            }
+        );
+
+    });
+
+}
+
+
+// =========================================================
+// PLAY YOUTUBE RESULT
+// =========================================================
+
+function playYouTube(video) {
+
+    api(
+        "/youtube/play",
+        {
+            id:
+                video.id
+        }
+    )
+
+    .then(result => {
+
+        if (
+            result.status ===
+            "success"
+        ) {
+
+            youtubePlaying.innerText =
+                video.title;
+
+
+            youtubeChannel.innerText =
+                video.channel || "";
+
+
+            youtubeRemoteStatus.innerText =
+                "Opening in Brave...";
+
+
+            showPage(
+                "youtubePlayerPage"
+            );
+
+        }
+
+        else {
+
+            youtubeStatus.innerText =
+                result.message;
+
+        }
+
+    });
+
+}
+
+
+// =========================================================
+// YOUTUBE CONTROL
+// =========================================================
+
+function youtubeControl(action) {
+
+    youtubeRemoteStatus.innerText =
+        "Sending...";
+
+
+    api(
+        "/youtube/control",
+        {
+            action:
+                action
+        }
+    )
+
+    .then(result => {
+
+        youtubeRemoteStatus.innerText =
+            result.message;
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+</html>

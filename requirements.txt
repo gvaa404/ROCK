@@ -1,9 +1,12 @@
-Flask
+Flask>=3.0
 python-dotenv
 pyperclip
 pyautogui
-PyGetWindow
+PyGetWindow; sys_platform == "win32"
 yt-dlp
-comtypes
-pycaw
+comtypes; sys_platform == "win32"
+pycaw; sys_platform == "win32"
 psutil
+
+qrcode>=7.4
+Pillow

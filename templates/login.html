@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<meta charset="utf-8">
+
+<title>ROCK Login</title>
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+>
+
+<style>
+
+body {
+
+    margin: 0;
+
+    background: #0d0d0d;
+
+    color: white;
+
+    font-family: Arial, sans-serif;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    height: 100vh;
+
+}
+
+
+.login {
+
+    width: 90%;
+
+    max-width: 380px;
+
+    background: #191919;
+
+    padding: 30px;
+
+    box-sizing: border-box;
+
+    border-radius: 20px;
+
+    text-align: center;
+
+}
+
+
+.logo {
+
+    font-size: 38px;
+
+    font-weight: bold;
+
+    margin-bottom: 10px;
+
+}
+
+
+input {
+
+    width: 100%;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+
+    background: #252525;
+
+    border: 1px solid #444;
+
+    border-radius: 12px;
+
+    color: white;
+
+    font-size: 18px;
+
+    margin-top: 15px;
+
+}
+
+
+button {
+
+    width: 100%;
+
+    margin-top: 15px;
+
+    padding: 16px;
+
+    border: 0;
+
+    border-radius: 12px;
+
+    background: #176b36;
+
+    color: white;
+
+    font-size: 18px;
+
+}
+
+
+.error {
+
+    color: #ff7777;
+
+}
+
+
+/* =========================================================
+   ROCK V3 — MOBILE UI/UX REFRESH
+   ========================================================= */
+
+:root {
+    --rock-bg: #0b0d12;
+    --rock-surface: #151922;
+    --rock-surface-2: #1d2330;
+    --rock-border: rgba(255,255,255,.10);
+    --rock-text: #f4f7fb;
+    --rock-muted: #9aa6b6;
+    --rock-accent: #5ea1ff;
+    --rock-success: #35c97b;
+    --rock-danger: #ff5f68;
+    --rock-radius: 18px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--rock-bg);
+}
+
+body {
+    margin: 0 auto;
+    max-width: 760px;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, #172238 0, var(--rock-bg) 320px);
+    color: var(--rock-text);
+    font-family:
+        Inter, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    padding:
+        max(12px, env(safe-area-inset-top))
+        14px
+        max(22px, env(safe-area-inset-bottom));
+}
+
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: -12px -14px 16px;
+    padding:
+        max(16px, env(safe-area-inset-top))
+        18px 14px;
+    background: rgba(11,13,18,.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--rock-border);
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.page {
+    width: 100%;
+}
+
+.card {
+    background: linear-gradient(180deg, var(--rock-surface-2), var(--rock-surface));
+    border: 1px solid var(--rock-border);
+    border-radius: var(--rock-radius);
+    padding: 16px;
+    margin: 12px 0;
+    box-shadow: 0 12px 30px rgba(0,0,0,.18);
+}
+
+.card h3 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    min-height: 48px;
+    border: 1px solid var(--rock-border);
+    border-radius: 14px;
+    background: #232b3a;
+    color: var(--rock-text);
+    padding: 11px 14px;
+    margin: 5px 3px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+        transform .08s ease,
+        background .15s ease,
+        opacity .15s ease;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+button.green {
+    background: var(--rock-success);
+    color: #07140d;
+    border-color: transparent;
+}
+
+button.red {
+    background: var(--rock-danger);
+    color: white;
+    border-color: transparent;
+}
+
+button.back {
+    position: sticky;
+    top: 70px;
+    z-index: 15;
+    width: auto;
+    min-height: 42px;
+    margin: 0 0 10px;
+    padding: 8px 13px;
+    background: rgba(29,35,48,.94);
+    backdrop-filter: blur(12px);
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    min-height: 48px;
+    margin: 7px 0;
+    padding: 12px 13px;
+    border: 1px solid var(--rock-border);
+    border-radius: 13px;
+    outline: none;
+    background: #0e1219;
+    color: var(--rock-text);
+}
+
+textarea {
+    resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--rock-accent);
+    box-shadow: 0 0 0 3px rgba(94,161,255,.15);
+}
+
+.status {
+    color: var(--rock-muted);
+    line-height: 1.45;
+}
+
+#desktopTouchpad {
+    background:
+        radial-gradient(circle at center, #202a3a, #11161f);
+    border-color: rgba(255,255,255,.16) !important;
+}
+
+/* Home page: turn the long button stack into an easy thumb-friendly grid. */
+#homePage .card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+#homePage .card h3,
+#homePage .card h2,
+#homePage .card p,
+#homePage .card .status {
+    grid-column: 1 / -1;
+}
+
+#homePage .card button {
+    width: 100%;
+    margin: 0;
+    min-height: 58px;
+}
+
+/* Quick Launcher buttons work better as large tiles. */
+#launcherPage .card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+#launcherPage .card h3,
+#launcherPage .card p {
+    grid-column: 1 / -1;
+}
+
+#launcherPage .card button {
+    width: 100%;
+    margin: 0;
+    min-height: 58px;
+}
+
+/* File actions should wrap instead of overflowing narrow phones. */
+#rockFilesList > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+#rockFilesList > div > div:first-child {
+    width: 100%;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+/* Screen preview gets a clean dark frame. */
+#desktopScreenPreview {
+    background: #050608;
+    object-fit: contain;
+}
+
+/* Better one-hand layout on narrow phones. */
+@media (max-width: 430px) {
+    body {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .header {
+        margin-left: -10px;
+        margin-right: -10px;
+    }
+
+    .card {
+        padding: 13px;
+        border-radius: 16px;
+    }
+
+    button {
+        min-height: 50px;
+    }
+}
+
+/* Very small devices fall back to one column. */
+@media (max-width: 330px) {
+    #homePage .card,
+    #launcherPage .card {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="login">
+
+
+<div class="logo">
+ROCK · 2.0
+</div>
+
+
+<p>
+Laptop Remote
+</p>
+
+
+{% if error %}
+
+<p class="error">
+❌ {{ error }}
+</p>
+
+{% endif %}
+
+
+<form method="POST">
+
+
+<input
+
+    type="password"
+
+    name="password"
+
+    placeholder="ROCK Password"
+
+    autocomplete="current-password"
+
+    required
+
+>
+
+
+<button type="submit">
+
+🔓 Unlock ROCK
+
+</button>
+
+
+</form>
+
+
+</div>
+
+
+</body>
+
+</html>
