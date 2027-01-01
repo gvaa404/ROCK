@@ -1,0 +1,27 @@
+<section class="page" id="slidesPage">
+  <div class="header">Presentation remote</div>
+  <button class="back" onclick="showPage('homePage')">← ROCK</button>
+  <div class="card">
+    <p>Focus your slides on the laptop first.</p>
+    <button onclick="slideKey('f5')">Start slideshow · F5</button>
+    <div class="slide-pair">
+      <button onclick="slideKey('left')">← Previous</button>
+      <button class="primary-action" onclick="slideKey('right')">Next →</button>
+    </div>
+    <button onclick="slideKey('escape')">End slideshow</button>
+    <p id="slideResult" role="status"></p>
+  </div>
+  <div class="card">
+    <label><input type="checkbox" id="pinchEnabled"> Enable pinch to advance</label>
+    <div id="pinchPad">Place two fingers here and pinch inward. Release both to reset.</div>
+  </div>
+</section>
+<section class="page" id="devicesPage">
+  <div class="header">Connected devices</div>
+  <button class="back" onclick="showPage('homePage')">← ROCK</button>
+  <div class="card">
+    <p>Signed-in sessions expire after one hour of inactivity.</p>
+    <div id="devices" aria-live="polite"></div>
+    <button onclick="listDevices()">Refresh</button>
+  </div>
+</section>

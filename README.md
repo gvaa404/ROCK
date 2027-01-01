@@ -1,6 +1,17 @@
-# ROCK — Laptop Remote Controller
+# ROCK 2.0 — Laptop Remote Controller
 
-A local Flask-based remote-control dashboard for controlling a Windows laptop from another device on the same network.
+A local Flask-based remote-control dashboard for controlling a Windows or Linux X11 laptop from another device on the same network.
+
+## Changes in this review
+
+- Scan the terminal QR code to open the LAN login page. The QR code contains only the URL. Enter your password on the phone.
+- Use Connected devices to list browser sessions and sign out another session. Restarting the single-process server clears all sessions. Sessions expire after an hour without requests. The visible status page refreshes every three seconds.
+- Open the slides in the foreground first. Presentation remote sends F5, Left, Right and Escape to the active window. Optional two-finger pinch advances once after three consecutive touch samples with at least 40 pixels of contraction. Release both fingers to start again. This adapts the AI & DS Lab hold rule without using a webcam.
+- RockShare rejects duplicate filenames. Rename the incoming file to keep both copies.
+
+## Platform support
+
+Both platforms have slides, graphs, sessions, notes, files and desktop controls. On Linux use a graphical X11 session with xclip for the clipboard, brightnessctl for backlight changes and pactl for audio. Your account needs permission to use the hardware. Linux screen capture may need scrot or gnome-screenshot. The Windows launcher, VLC, browser and YouTube panels, restart and shutdown remain Windows-only in this branch. Wayland is untested.
 
 ## Features
 
@@ -30,8 +41,8 @@ The application reads `GVA_LR_PASSWORD` and `GVA_LR_SECRET_KEY` from environment
 ### 1. Clone
 
 ```bash
-git clone <your-repository-url>
-cd <your-repository-folder>
+git clone https://github.com/gvaa404/ROCK.git
+cd ROCK
 ```
 
 ### 2. Create a virtual environment
@@ -41,6 +52,13 @@ Windows:
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
+```
+
+Linux X11:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 Git Bash:
@@ -104,17 +122,17 @@ Then open the displayed local/network address from another device on the same ne
 - The file-sharing feature is restricted to the application's `RockShare` directory.
 - Application launching uses a fixed allow-list rather than accepting arbitrary executable paths.
 
+## Verification
+
+Run `python -m unittest discover -s tests -v` in the virtual environment. The tests use temporary files, mock desktop input and simulate platform-specific controls. Before release, try a real slideshow, log in from two phones, sign out one of them, and check volume and brightness on each target laptop.
+
 ## Project structure
 
-```text
-rock/
-├── rock.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
-```
+- `rock.py` handles Flask requests and desktop actions.
+- `connections.py` tracks active sessions.
+- `windows_controls.py` and `linux_controls.py` handle brightness and sound.
+- `templates/` contains login and dashboard pages. The additional controls use `static/`.
 
 ## License
 
-Add the license you want to use before publishing.
+See [LICENSE](LICENSE).
